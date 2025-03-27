@@ -1,0 +1,6 @@
+[source]
+repositories = [
+  "https://packages.microsoft.com/debian/10/prod/pool/main/m/mdatp/",
+  "https://packages.microsoft.com/debian/11/prod/pool/main/m/mdatp/",
+  "https://packages.microsoft.com/debian/12/prod/pool/main/m/mdatp/",
+]

@@ -1,0 +1,12 @@
+[package]
+name = "rs_check_mdatp"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+expanduser = "1.2.2"
+node-semver = "2.2.0"
+regex = { version = "1.11.1", default-features = false, features = ["unicode"] }
+serde = { version = "1.0.219", features = ["derive"] }
+toml = { version = "0.8.20", default-features = false, features = ["parse"] }
+ureq = { version = "3.0.10", default-features = false, features = ["rustls"] }
