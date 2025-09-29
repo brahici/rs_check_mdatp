@@ -15,11 +15,10 @@ pub fn select_version(versions: Vec<String>) -> String {
     let mut sortables: Vec<Version> = versions_to_string.clone().into_keys().collect();
     sortables.sort();
 
-    if let Some(version) = sortables.last() {
-        if let Some(str_version) = versions_to_string.get(version) {
+    if let Some(version) = sortables.last()
+        && let Some(str_version) = versions_to_string.get(version) {
             return str_version.to_string();
         }
-    }
     DEFAULT_VERSION.to_string()
 }
 
