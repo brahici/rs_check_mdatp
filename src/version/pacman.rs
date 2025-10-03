@@ -1,5 +1,4 @@
 use std::process::Command;
-use std::str::Utf8Error;
 
 use crate::version::extractor::Extractor;
 
@@ -21,17 +20,18 @@ impl Pacman {
         Pacman { package }
     }
 
-    fn exec(&self) -> Result<String, Utf8Error> {
+    fn exec(&self) -> Result<String, String> {
         let mut cmd = Command::new("pacman");
-        let output = cmd
-            .arg("-Qi")
-            .arg(self.package.as_str())
-            .output()
-            .expect("failed to execute pacman");
-        // there must be a better way to do this
-        match str::from_utf8(&output.stdout) {
-            Ok(v) => Ok(v.into()),
-            Err(e) => Err(e),
+        let res = cmd.arg("-Qi").arg(self.package.as_str()).output();
+        match res {
+            Ok(output) => {
+                // there must be a better way to do this
+                match str::from_utf8(&output.stdout) {
+                    Ok(v) => Ok(v.into()),
+                    Err(e) => Err(e.to_string()),
+                }
+            }
+            Err(e) => Err(e.to_string()),
         }
     }
 
@@ -53,6 +53,7 @@ impl Pacman {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const SAMPLE: &str = "Name            : check_mdatp
 Version         : 0.1.0-1
@@ -74,8 +75,16 @@ Description     : A tool to check whether local version is up-to-date";
     #[test]
     fn test_get() {
         let pacman = Pacman::new("pacman".into());
-        let got = pacman.get().unwrap();
-        // actual pacman version can't be 1.0.0 as of writing.
-        assert_ne!(got, "1.0.0");
+        let got = pacman.get();
+        /*
+        not the best check ever, but I assume that a broad majority
+        of arch users kept this file as pacman configuration.
+        */
+        if fs::exists("/etc/pacman.conf").unwrap() {
+            // actual pacman version can't be 1.0.0 as of writing.
+            assert_ne!(got.unwrap(), "1.0.0");
+        } else {
+            assert_eq!(got.unwrap_err(), "can not execute pacman");
+        }
     }
 }
